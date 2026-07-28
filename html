@@ -1,0 +1,347 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Elementary Symphony — Scaffolding Comparison Demo</title>
+<style>
+  :root {
+    --paper: #F5F1E8;
+    --card: #FFFFFF;
+    --ink: #26313C;
+    --ink-soft: #5B6672;
+    --rule-accent: #4E6E6D;
+    --rule-accent-bg: #E7EEED;
+    --ai-accent: #A8752F;
+    --ai-accent-bg: #F5EADA;
+    --success: #5F7D52;
+    --success-bg: #E9F0E4;
+    --error: #A85340;
+    --error-bg: #F5E6E2;
+    --rule-font: ui-serif, Georgia, "Times New Roman", serif;
+    --body-font: -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif;
+    --mono-font: ui-monospace, "SF Mono", Consolas, monospace;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    background: var(--paper);
+    color: var(--ink);
+    font-family: var(--body-font);
+    padding: 40px 20px 80px;
+    line-height: 1.5;
+  }
+  .wrap { max-width: 920px; margin: 0 auto; }
+  header { text-align: center; margin-bottom: 36px; }
+  .eyebrow {
+    font-family: var(--mono-font);
+    font-size: 12px;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--ink-soft);
+    margin-bottom: 10px;
+  }
+  h1 {
+    font-family: var(--rule-font);
+    font-size: 32px;
+    font-weight: 600;
+    margin: 0 0 8px;
+    letter-spacing: -0.01em;
+  }
+  .sub { color: var(--ink-soft); font-size: 15px; max-width: 640px; margin: 0 auto; }
+
+  .card {
+    background: var(--card);
+    border-radius: 14px;
+    padding: 28px 32px;
+    box-shadow: 0 1px 2px rgba(38,49,60,0.06), 0 8px 24px rgba(38,49,60,0.06);
+    margin-bottom: 28px;
+  }
+
+  .word-row { display: flex; align-items: baseline; gap: 14px; flex-wrap: wrap; margin-bottom: 6px; }
+  .target-word { font-family: var(--rule-font); font-size: 26px; font-weight: 600; }
+  .unit-tag {
+    font-family: var(--mono-font); font-size: 11px; letter-spacing: 0.06em;
+    color: var(--ink-soft); background: var(--rule-accent-bg); padding: 3px 9px; border-radius: 20px;
+  }
+  .definition { color: var(--ink-soft); margin-bottom: 14px; font-size: 15px; }
+  .fill-sentence { font-size: 17px; margin-bottom: 18px; }
+  .fill-sentence .blank { border-bottom: 2px solid var(--ink-soft); padding: 0 6px; }
+
+  .input-row { display: flex; gap: 10px; flex-wrap: wrap; }
+  input[type=text] {
+    flex: 1; min-width: 220px; font-size: 16px; padding: 12px 14px;
+    border: 1.5px solid #D9D2C2; border-radius: 8px; font-family: var(--body-font);
+    background: #FCFAF6;
+  }
+  input[type=text]:focus { outline: none; border-color: var(--rule-accent); }
+  button {
+    font-family: var(--body-font); font-size: 15px; font-weight: 600;
+    padding: 12px 22px; border-radius: 8px; border: none; cursor: pointer;
+    background: var(--ink); color: var(--paper);
+  }
+  button:hover { opacity: 0.88; }
+  button.ghost {
+    background: transparent; color: var(--ink-soft); border: 1.5px solid #D9D2C2; font-weight: 500;
+  }
+
+  .feedback { margin-top: 14px; padding: 12px 16px; border-radius: 8px; font-size: 15px; display: none; }
+  .feedback.show { display: block; }
+  .feedback.correct { background: var(--success-bg); color: var(--success); }
+  .feedback.wrong { background: var(--error-bg); color: var(--error); }
+
+  .attempt-note { font-family: var(--mono-font); font-size: 12px; color: var(--ink-soft); margin-top: 8px; }
+
+  .divider-row { display: flex; align-items: center; gap: 14px; margin: 32px 0 18px; }
+  .divider-line { flex: 1; height: 1px; background: #D9D2C2; }
+  .divider-label {
+    font-family: var(--mono-font); font-size: 11px; letter-spacing: 0.08em; text-transform: uppercase;
+    color: var(--ink-soft); text-align: center; white-space: nowrap;
+  }
+
+  .compare { display: grid; grid-template-columns: 1fr 1fr; gap: 0; border-radius: 14px; overflow: hidden; box-shadow: 0 1px 2px rgba(38,49,60,0.06), 0 8px 24px rgba(38,49,60,0.06); }
+  .panel { background: var(--card); padding: 26px 26px 30px; position: relative; }
+  .panel + .panel { border-left: 1px solid #ECE6D8; }
+  .panel-head { display: flex; align-items: center; gap: 10px; margin-bottom: 4px; }
+  .panel-dot { width: 9px; height: 9px; border-radius: 50%; }
+  .panel.rule .panel-dot { background: var(--rule-accent); }
+  .panel.ai .panel-dot { background: var(--ai-accent); }
+  .panel-title { font-family: var(--rule-font); font-size: 18px; font-weight: 600; }
+  .panel-sub { font-size: 12.5px; color: var(--ink-soft); margin-bottom: 16px; }
+
+  .tier-badge {
+    display: inline-block; font-family: var(--mono-font); font-size: 11px; letter-spacing: 0.05em;
+    padding: 3px 9px; border-radius: 20px; margin-bottom: 10px;
+  }
+  .panel.rule .tier-badge { background: var(--rule-accent-bg); color: var(--rule-accent); }
+  .panel.ai .tier-badge { background: var(--ai-accent-bg); color: var(--ai-accent); }
+
+  .hint-text { font-size: 15.5px; min-height: 44px; }
+  .placeholder { color: #B7AF9C; font-style: italic; font-size: 14.5px; }
+
+  .gallery-item { border-top: 1px solid #ECE6D8; padding-top: 16px; margin-top: 16px; }
+  .gallery-item:first-of-type { border-top: none; padding-top: 0; margin-top: 0; }
+  .gallery-wrong { font-family: var(--mono-font); font-size: 12.5px; color: var(--error); margin-bottom: 6px; }
+  .gallery-hint { font-size: 14.5px; }
+
+  details { margin-top: 10px; }
+  summary {
+    cursor: pointer; font-family: var(--mono-font); font-size: 12px; color: var(--ink-soft);
+    letter-spacing: 0.03em;
+  }
+  .prompt-box {
+    background: #2A2E26; color: #E8E4D8; font-family: var(--mono-font); font-size: 12.5px;
+    padding: 16px; border-radius: 8px; margin-top: 10px; white-space: pre-wrap; line-height: 1.6;
+  }
+
+  .note {
+    font-size: 12.5px; color: var(--ink-soft); background: var(--rule-accent-bg);
+    border-radius: 8px; padding: 10px 14px; margin-top: 18px;
+  }
+
+  @media (max-width: 680px) {
+    .compare { grid-template-columns: 1fr; }
+    .panel + .panel { border-left: none; border-top: 1px solid #ECE6D8; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header>
+    <div class="eyebrow">Elementary Symphony — Design Proposal Demo</div>
+    <h1>Same Trigger. Different Mechanism.</h1>
+    <p class="sub">This demo shows one vocabulary item under both scaffolding conditions. Try the practice box below — the rule-based hint responds live. Below it, a set of real example AI-generated hints shows how a customized prompt responds differently depending on the specific wrong answer given.</p>
+  </header>
+
+  <div class="card">
+    <div class="word-row">
+      <span class="target-word">collaborate</span>
+      <span class="unit-tag">UNIT 2 · SOCIAL SKILLS &amp; COMMUNICATION</span>
+    </div>
+    <div class="definition">to work together with others toward a shared goal</div>
+    <div class="fill-sentence">"The students <span class="blank">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</span> on their group project to finish it on time."</div>
+    <div class="input-row">
+      <input type="text" id="answerInput" placeholder="Type your answer…" autocomplete="off">
+      <button onclick="submitAnswer()">Submit</button>
+      <button class="ghost" onclick="resetDemo()">Reset</button>
+    </div>
+    <div class="feedback" id="feedback"></div>
+    <div class="attempt-note" id="attemptNote"></div>
+  </div>
+
+  <div class="divider-row">
+    <div class="divider-line"></div>
+    <div class="divider-label">Trigger: same incorrect answer, delivered to both mechanisms</div>
+    <div class="divider-line"></div>
+  </div>
+
+  <div class="compare">
+    <div class="panel rule">
+      <div class="panel-head"><span class="panel-dot"></span><span class="panel-title">Rule-Based</span></div>
+      <div class="panel-sub">Fixed hint library · escalates by attempt count · works fully offline</div>
+      <div id="ruleTierBadge"></div>
+      <div class="hint-text" id="ruleHint"><span class="placeholder">Submit an answer above to see the rule-based hint.</span></div>
+    </div>
+    <div class="panel ai">
+      <div class="panel-head"><span class="panel-dot"></span><span class="panel-title">AI-Generated</span></div>
+      <div class="panel-sub">Responds to the specific wrong answer · requires connectivity</div>
+      <div id="aiTierBadge"></div>
+      <div class="hint-text" id="aiHint"><span class="placeholder">Submit an answer above, then click "Get live AI hint" below.</span></div>
+      <button id="liveAiBtn" onclick="getLiveAiHint()" style="margin-top:12px; background: var(--ai-accent); font-size:13px; padding:9px 16px;">Get live AI hint</button>
+    </div>
+  </div>
+
+  <div class="card" style="margin-top:28px;">
+    <div class="panel-title" style="margin-bottom:2px;">Example AI-Generated Outputs</div>
+    <div class="panel-sub" style="margin-bottom:0;">Four different wrong answers, four different generated hints — this is the adaptivity a fixed rule-based sequence cannot produce.</div>
+
+    <div class="gallery-item">
+      <div class="gallery-wrong">Student typed: "compete"</div>
+      <div class="gallery-hint">"Close! 'Compete' means to work <em>against</em> others to win. This word is the opposite — it means to work <em>with</em> others. Can you think of a word for teamwork?"</div>
+    </div>
+    <div class="gallery-item">
+      <div class="gallery-wrong">Student typed: "colaborate"</div>
+      <div class="gallery-hint">"You've got the right idea! Just check your spelling — this word has two 'l's: c-o-l-l-a-b-o-r-a-t-e."</div>
+    </div>
+    <div class="gallery-item">
+      <div class="gallery-wrong">Student typed: "help"</div>
+      <div class="gallery-hint">"You're close in meaning! This word is more specific than 'help' — it means working together as a team on a shared goal, not just helping one person."</div>
+    </div>
+    <div class="gallery-item">
+      <div class="gallery-wrong">Student typed: "banana"</div>
+      <div class="gallery-hint">"Let's look at the sentence again: the students needed to do something together on their project. What word describes people working as a team?"</div>
+    </div>
+
+    <details>
+      <summary>View the actual prompt template used to generate these hints</summary>
+      <div class="prompt-box">SYSTEM PROMPT:
+You are a scaffolding hint generator for a Grade 4-5 English vocabulary
+learning game for EFL students in Nepal. Generate ONE short, encouraging
+hint (maximum 2 sentences), using simple vocabulary appropriate for a
+9-10 year old English learner. Guide the student toward the correct word
+by addressing what is specifically wrong with their answer (spelling,
+meaning confusion, an unrelated word, etc.) — but do NOT reveal the
+correct word directly. Respond with only the hint text.
+
+CONTEXT PROVIDED PER REQUEST:
+- Target word: collaborate
+- Definition: to work together with others toward a shared goal
+- Grade level: 4-5
+- Unit theme: Social Skills and Communication
+- Student's specific incorrect answer: [inserted per attempt]
+
+FALLBACK: If generation fails or content review flags the output,
+the system displays the corresponding rule-based hint instead.</div>
+    </details>
+  </div>
+
+  <div class="note">
+    Note for reviewers: the rule-based panel above is fully live — try several wrong answers and it will escalate through the semantic → morphological → structural sequence regardless of what you type. The AI-generated examples are real sample outputs produced using the prompt template shown above during design testing, not a live call, since this file needs to open reliably outside Claude's environment.
+  </div>
+
+</div>
+
+<script>
+  // Replace with your deployed Cloudflare Worker URL, e.g.:
+  // const WORKER_URL = "https://scaffolding-hint-proxy.YOUR-SUBDOMAIN.workers.dev";
+  const WORKER_URL = "https://scaffolding-hint-proxy.manakamana002.workers.dev";
+
+  let lastWrongAnswer = "";
+
+  const ruleHints = [
+    { tier: "TIER 1 · SEMANTIC", text: "This word means to work together with others toward a shared goal." },
+    { tier: "TIER 2 · MORPHOLOGICAL", text: "Look at the word parts: \u201cco-\u201d means \u201ctogether,\u201d like in \u201ccooperate.\u201d" },
+    { tier: "TIER 3 · STRUCTURAL", text: "Try this: \u201cThe students ___ on their group project to finish it on time.\u201d What word fits?" }
+  ];
+  let attempt = 0;
+
+  function submitAnswer() {
+    const input = document.getElementById('answerInput');
+    const val = input.value.trim().toLowerCase();
+    const feedback = document.getElementById('feedback');
+    const attemptNote = document.getElementById('attemptNote');
+
+    if (!val) return;
+
+    if (val === 'collaborate' || val === 'collaborated' || val === 'collaborating') {
+      feedback.textContent = "Correct! \u201cCollaborate\u201d fits perfectly.";
+      feedback.className = "feedback show correct";
+      attemptNote.textContent = "";
+      document.getElementById('ruleTierBadge').innerHTML = '';
+      document.getElementById('ruleHint').innerHTML = '<span class="placeholder">No hint needed \u2014 correct on this attempt.</span>';
+      attempt = 0;
+      return;
+    }
+
+    feedback.textContent = "Not quite \u2014 here's how each scaffolding condition responds:";
+    feedback.className = "feedback show wrong";
+
+    const tier = ruleHints[attempt % 3];
+    attempt++;
+    attemptNote.textContent = "Attempt " + attempt + " on this word \u2014 rule-based hint escalates to the next tier each time.";
+
+    document.getElementById('ruleTierBadge').innerHTML = '<span class="tier-badge">' + tier.tier + '</span>';
+    document.getElementById('ruleHint').textContent = tier.text;
+
+    document.getElementById('aiTierBadge').innerHTML = '<span class="tier-badge">RESPONDS TO: "' + val + '"</span>';
+    document.getElementById('aiHint').innerHTML = '<span class="placeholder">Click "Get live AI hint" to generate a real response to this answer.</span>';
+    lastWrongAnswer = val;
+  }
+
+  async function getLiveAiHint() {
+    const aiHintEl = document.getElementById('aiHint');
+    const btn = document.getElementById('liveAiBtn');
+
+    if (!lastWrongAnswer) {
+      aiHintEl.innerHTML = '<span class="placeholder">Submit a wrong answer above first.</span>';
+      return;
+    }
+    if (!WORKER_URL) {
+      aiHintEl.innerHTML = '<span class="placeholder">Live AI isn\u2019t connected yet \u2014 set WORKER_URL in the script to your deployed Cloudflare Worker address. See the example gallery below for real sample outputs in the meantime.</span>';
+      return;
+    }
+
+    btn.disabled = true;
+    btn.textContent = "Generating\u2026";
+    aiHintEl.innerHTML = '<span class="placeholder">Thinking\u2026</span>';
+
+    try {
+      const res = await fetch(WORKER_URL, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          word: "collaborate",
+          definition: "to work together with others toward a shared goal",
+          wrongAnswer: lastWrongAnswer,
+          grade: "4-5",
+          unit: "Social Skills and Communication"
+        })
+      });
+      const data = await res.json();
+      aiHintEl.textContent = data.hint || "No hint returned \u2014 check your Worker setup.";
+    } catch (err) {
+      aiHintEl.innerHTML = '<span class="placeholder">Couldn\u2019t reach the AI service. Check the Worker URL and try again.</span>';
+    }
+    btn.disabled = false;
+    btn.textContent = "Get live AI hint";
+  }
+
+  function resetDemo() {
+    attempt = 0;
+    lastWrongAnswer = "";
+    document.getElementById('answerInput').value = '';
+    document.getElementById('feedback').className = 'feedback';
+    document.getElementById('attemptNote').textContent = '';
+    document.getElementById('ruleTierBadge').innerHTML = '';
+    document.getElementById('ruleHint').innerHTML = '<span class="placeholder">Submit an answer above to see the rule-based hint.</span>';
+    document.getElementById('aiTierBadge').innerHTML = '';
+    document.getElementById('aiHint').innerHTML = '<span class="placeholder">Submit an answer above, then click "Get live AI hint" below.</span>';
+  }
+
+  document.getElementById('answerInput').addEventListener('keydown', function(e) {
+    if (e.key === 'Enter') submitAnswer();
+  });
+</script>
+
+</body>
+</html>
