@@ -1,0 +1,64 @@
+// Cloudflare Worker: scaffolding-hint-proxy
+// This keeps your Gemini API key secret while letting your GitHub Pages
+// demo make real, live AI-generated scaffolding calls.
+
+export default {
+  async fetch(request, env) {
+    // Allow requests from your GitHub Pages site (CORS)
+    const corsHeaders = {
+      "Access-Control-Allow-Origin": "*", // for tighter security, replace * with your exact github.io URL
+      "Access-Control-Allow-Methods": "POST, OPTIONS",
+      "Access-Control-Allow-Headers": "Content-Type",
+    };
+
+    if (request.method === "OPTIONS") {
+      return new Response(null, { headers: corsHeaders });
+    }
+
+    if (request.method !== "POST") {
+      return new Response("Method not allowed", { status: 405, headers: corsHeaders });
+    }
+
+    try {
+      const { word, definition, wrongAnswer, grade, unit } = await request.json();
+
+      const systemPrompt = `You are a scaffolding hint generator for a Grade ${grade} English vocabulary learning game for EFL students in Nepal. Generate ONE short, encouraging hint (maximum 2 sentences), using simple vocabulary appropriate for a 9-10 year old English learner. Guide the student toward the correct word by addressing what is specifically wrong with their answer (spelling, meaning confusion, an unrelated word, etc.) but do NOT reveal the correct word directly. Respond with only the hint text, nothing else.
+
+Target word: ${word}
+Definition: ${definition}
+Unit theme: ${unit}
+Student's incorrect answer: "${wrongAnswer}"`;
+
+      const geminiResponse = await fetch(
+        "https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent",
+        {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            "x-goog-api-key": env.GEMINI_API_KEY, // set as a secret, see deployment steps
+          },
+          body: JSON.stringify({
+            contents: [{ parts: [{ text: systemPrompt }] }],
+          }),
+        }
+      );
+
+      const data = await geminiResponse.json();
+      console.log("Gemini status:", geminiResponse.status);
+      console.log("Gemini raw response:", JSON.stringify(data));
+
+      const hintText =
+        data?.candidates?.[0]?.content?.parts?.[0]?.text?.trim() ||
+        "Hmm, I couldn't generate a hint right now. Try again!";
+
+      return new Response(JSON.stringify({ hint: hintText }), {
+        headers: { ...corsHeaders, "Content-Type": "application/json" },
+      });
+    } catch (err) {
+      return new Response(
+        JSON.stringify({ error: "Something went wrong", details: String(err) }),
+        { status: 500, headers: { ...corsHeaders, "Content-Type": "application/json" } }
+      );
+    }
+  },
+};
